@@ -2,6 +2,8 @@
 #include <iostream>
 #include "Settings.h"
 #include "ModeSelectionWindow.h"
+#include "MainMenu.h"
+#include "TopPlauerWindow.h"
 
 
 namespace Models {
@@ -71,6 +73,16 @@ namespace Models {
 
 
 	
+	void GameApple::UpDateRecord()
+	{
+		if (!TopPlauerWindow::TopPlayer.contains("Player")) {
+			TopPlauerWindow::TopPlayer["Player"] = this->state.countEatApple;
+		}
+		else if(TopPlauerWindow::TopPlayer["Player"] < this->state.countEatApple){
+			TopPlauerWindow::TopPlayer["Player"] = this->state.countEatApple;
+		}
+	}
+
 	GameApple::GameApple(): GameApple(0)
 	{
 	}
@@ -110,7 +122,6 @@ namespace Models {
 		);
 		this->hero = PlayerHero();
 
-		this->textEndGame.setString("Game Over! \n Press Spase to restart");
 		this->textEndGame.setStyle(Text::Bold);
 		this->counter.setFont(font);
 		this->textEndGame.setFont(font);
@@ -119,6 +130,7 @@ namespace Models {
 		this->counter.setPosition(0, 0);
 
 		this->textEndGame.setCharacterSize(50);
+		this->state = game;
 		GameApple::ReStartGame();
 	}
 
@@ -143,7 +155,7 @@ namespace Models {
 		this->state.countEatApple = 0;
 	}
 
-	bool GameApple::Update(RenderWindow& window)
+	std::unique_ptr<IWindow> GameApple::UpDate(RenderWindow& window)
 	{
 		Event event;
 		FloatRect global = hero.GetGlobalBounds();
@@ -159,11 +171,12 @@ namespace Models {
 		while (window.pollEvent(event)) {
 			if (event.type == Event::Closed)
 			{
+				this->UpDateRecord();
 				window.close();
 			}
 			if(Keyboard::isKeyPressed(Keyboard::Escape)) {
-				
-				return false;
+				this->UpDateRecord();
+				return std::make_unique<ModeSelectionWindow>();
 			}
 			else if (event.type == Event::KeyPressed
 				&& ControlMovementDictionary.count(event.key.code) != 0) {
@@ -175,7 +188,8 @@ namespace Models {
 				&& event.key.code == Keyboard::Space)
 			{
 				this->ReStartGame();
-				return false;
+				this->UpDateRecord();
+				return nullptr;
 			}
 		}
 
@@ -211,7 +225,7 @@ namespace Models {
 				}
 			}
 		}
-		return true;
+		return nullptr;
 	}
 
 	void GameApple::Draw(RenderWindow& window)
@@ -227,18 +241,24 @@ namespace Models {
 		hero.DrowHero(window);
 		counter.setString("Press ESC to exit. Score: " + std::to_string(this->state.countEatApple));
 		window.draw(counter);
-		if (this->state.isGameOver) {
-			this->textEndGame.setString("Game Over! \n Press Spase to restart");
-			Color colorGameOverText = (int)LastTime.asMicroseconds() % 2 == 0 ? Color::Red : Color::Yellow;
-			textEndGame.setFillColor(colorGameOverText);
-			window.draw(textEndGame);
-		}
-		else if (_apples.get()->Size() == 0) {
-			this->textEndGame.setString("You won! \n Press Spase to restart");
-			Color colorGameOverText = (int)LastTime.asMicroseconds() % 2 == 0 ? Color::Green : Color::Red;
-			textEndGame.setFillColor(colorGameOverText);
-			window.draw(textEndGame);
+		if (this->state.isGameOver)
+		{
+			if(_apples.get()->Size() != 0) {
+				this->textEndGame.setString("Game Over! \n Press Spase to restart");
+				Color colorGameOverText = (int)LastTime.asMicroseconds() % 2 == 0 ? Color::Red : Color::Yellow;
+				textEndGame.setFillColor(colorGameOverText);
+				window.draw(textEndGame);
+			}else {
+				this->textEndGame.setString("You won! \n Press Spase to restart");
+				Color colorGameOverText = (int)LastTime.asMicroseconds() % 2 == 0 ? Color::Green : Color::Red;
+				textEndGame.setFillColor(colorGameOverText);
+				window.draw(textEndGame);
+			} 
 		}
 		LastTime = clock.restart();
+	}
+	bool GameApple::GameOver()
+	{
+		return this->state.isGameOver;
 	}
 }

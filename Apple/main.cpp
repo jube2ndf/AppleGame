@@ -2,6 +2,8 @@
 #include "Settings.h"
 #include "Game.h"
 #include "ModeSelectionWindow.h"
+#include "MainMenu.h"
+#include "TopPlauerWindow.h"
 using namespace sf;
 
 
@@ -10,6 +12,26 @@ int main() {
 	RenderWindow window(VideoMode(AppleSettings::WINDOW_WIDTH, AppleSettings::WINDOW_HEIGHT), 
 						"AppleGame", 
 						Style::Default);
+	
+	std::unique_ptr<IWindow> currentState = std::make_unique<MainMenu>();
+
+	while (window.isOpen()) {
+		// Обновляем состояние
+		auto nextState = currentState->UpDate(window);
+
+		// Если метод вернул новый объект, меняем текущее состояние
+		if (nextState != nullptr) {
+			currentState = std::move(nextState);
+		}
+
+		// Отрисовка
+		window.clear(Color::Green);
+		if (currentState) {
+			currentState->Draw(window);
+		}
+		window.display();
+	}
+	/*
 	ModeSelectionWindow menu = ModeSelectionWindow();
 	while (window.isOpen()) {
 		Models::GameState mode = menu.Update(window);
@@ -27,5 +49,6 @@ int main() {
 		menu.Draw(window);
 		window.display();
 	}
+	*/
 	return 0;
 }

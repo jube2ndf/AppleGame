@@ -2,19 +2,8 @@
 #include "Settings.h"
 #include "Game.h"
 #include <iostream>
+#include "MainMenu.h"
 
-
-void ModeSelectionWindow::CenterText(sf::Text& text, float x, float y)
-{
-    sf::FloatRect bounds = text.getLocalBounds();
-
-    text.setOrigin(
-        bounds.left + bounds.width / 2.0f,
-        bounds.top + bounds.height / 2.0f
-    );
-
-    text.setPosition(x, y);
-}
 
 ModeSelectionWindow::ModeSelectionWindow()
 {
@@ -61,6 +50,11 @@ ModeSelectionWindow::ModeSelectionWindow()
     this->SpeedEdit.setCharacterSize(30);
     this->SpeedEdit.setFont(font);
 
+    this->Exit.setFillColor(sf::Color::Black);
+    this->Exit.setString("6) Return");
+    this->Exit.setCharacterSize(30);
+    this->Exit.setFont(font);
+
     CenterText(this->Lable, centerX, 20);
 
     CenterText(this->Mode1, centerX, startY);
@@ -69,16 +63,17 @@ ModeSelectionWindow::ModeSelectionWindow()
     CenterText(this->CastomMode, centerX, startY + spacing * 3);
     CenterText(this->AppleCount, centerX, startY + spacing * 4);
     CenterText(this->SpeedEdit, centerX, startY + spacing * 5);
+    CenterText(this->Exit, centerX, startY + spacing * 7);
 
 }
 
 
-Models::GameState ModeSelectionWindow::Update(sf::RenderWindow& window)
+std::unique_ptr<IWindow> ModeSelectionWindow::UpDate(sf::RenderWindow& window)
 {
     sf::Event event;
     while (window.pollEvent(event)) {
-        if (event.type == Event::Closed || Keyboard::isKeyPressed(Keyboard::Escape)) {
-            window.close();
+        if (event.type == Event::Closed) {
+            //window.close();
         }
         else if (event.type == Event::KeyPressed)
         {
@@ -119,11 +114,10 @@ Models::GameState ModeSelectionWindow::Update(sf::RenderWindow& window)
             }
             case sf::Keyboard::Space: {
                 this->gameMode.isGameOver = false;
-                return this->gameMode;
+                return std::make_unique<Models::GameApple>(this->gameMode);
             }
-            case sf::Keyboard::Escape: {
-                window.close();
-                break;
+            case sf::Keyboard::Num6: {
+                return std::make_unique<MainMenu>();
             }
             default:
                 break;
@@ -171,8 +165,7 @@ Models::GameState ModeSelectionWindow::Update(sf::RenderWindow& window)
     else {
         this->AppleCount.setFillColor(sf::Color::Red);
     }
-    this->gameMode.isGameOver = true;
-    return this->gameMode;
+    return nullptr;
 }
 
 void ModeSelectionWindow::Draw(sf::RenderWindow& window)
@@ -184,4 +177,5 @@ void ModeSelectionWindow::Draw(sf::RenderWindow& window)
     window.draw(this->CastomMode);
     window.draw(this->AppleCount);
     window.draw(this->SpeedEdit);
+    window.draw(this->Exit);
 }

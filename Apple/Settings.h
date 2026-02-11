@@ -9,7 +9,7 @@ namespace AppleSettings {
 	const std::string ResourcesSoundPath = "Resources\\Sounds\\";
 
 	const float       SPEED_PLAYER			= 100.f;         // speed pxl per second
-	const float       SPEED_UP_VALUE_PLAYER = 5.f;
+	const float       SPEED_UP_VALUE_PLAYER = 10.f;
 	const int         PLAYER_SIZE			= 25;
 	
 	const int         COUNT_APLLES  = 10;

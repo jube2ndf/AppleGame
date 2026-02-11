@@ -133,10 +133,13 @@
     <ClCompile Include="GameState.cpp" />
     <ClCompile Include="InteractiveObject.cpp" />
     <ClCompile Include="GameObject.cpp" />
+    <ClCompile Include="IWindow.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MainMenu.cpp" />
     <ClCompile Include="ModeSelectionWindow.cpp" />
     <ClCompile Include="PlayerHero.cpp" />
     <ClCompile Include="SoundObject.cpp" />
+    <ClCompile Include="TopPlauerWindow.cpp" />
     <ClCompile Include="WorldObjects.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -144,11 +147,14 @@
     <ClInclude Include="GameState.h" />
     <ClInclude Include="InteractiveObject.h" />
     <ClInclude Include="GameObject.h" />
+    <ClInclude Include="IWindow.h" />
+    <ClInclude Include="MainMenu.h" />
     <ClInclude Include="ModeSelectionWindow.h" />
     <ClInclude Include="PlayerHero.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="Settings.h" />
     <ClInclude Include="SoundObject.h" />
+    <ClInclude Include="TopPlauerWindow.h" />
     <ClInclude Include="WorldObjects.h" />
   </ItemGroup>
   <ItemGroup>

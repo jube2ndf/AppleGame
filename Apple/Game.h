@@ -2,8 +2,9 @@
 #include "PlayerHero.h"
 #include "WorldObjects.h"
 #include "GameState.h"
+#include "IWindow.h"
 namespace Models {
-	class GameApple
+	class GameApple: public IWindow
 	{
 	private:
 		/// <summary>
@@ -27,14 +28,17 @@ namespace Models {
 		Text textEndGame;
 		Text counter;
 
+		void UpDateRecord();
+
 	public:
 		GameApple();
 		GameApple(int mode);
 		GameApple(GameState game);
 
 		void ReStartGame();
-		bool Update(RenderWindow& window);
-		void Draw(RenderWindow& window);
+		std::unique_ptr<IWindow> UpDate(sf::RenderWindow& window) override;
+		void Draw(sf::RenderWindow& window) override;
+		bool GameOver();
 	};
 }
 
